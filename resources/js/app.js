@@ -1,0 +1,72 @@
+import 'bootstrap-icons/font/bootstrap-icons.css';
+import { Collapse, Dropdown, Modal } from 'bootstrap';
+
+// Confirmation for destructive actions: <form data-confirm="Cancel this appointment?">
+const confirmModalEl = document.getElementById('confirm-modal');
+if (confirmModalEl) {
+    const modal = new Modal(confirmModalEl);
+    const messageEl = confirmModalEl.querySelector('[data-confirm-message]');
+    const acceptBtn = confirmModalEl.querySelector('[data-confirm-accept]');
+    let pendingForm = null;
+
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.dataset.confirm || form.dataset.confirmed) {
+            return;
+        }
+        event.preventDefault();
+        pendingForm = form;
+        messageEl.textContent = form.dataset.confirm;
+        acceptBtn.textContent = form.dataset.confirmButton || 'Confirm';
+        modal.show();
+    }, true);
+
+    acceptBtn.addEventListener('click', () => {
+        if (!pendingForm) return;
+        pendingForm.dataset.confirmed = '1';
+        modal.hide();
+        pendingForm.requestSubmit();
+    });
+
+    confirmModalEl.addEventListener('hidden.bs.modal', () => {
+        if (pendingForm && !pendingForm.dataset.confirmed) pendingForm = null;
+    });
+}
+
+// Prevent double submission and show progress on the submit button.
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (event.defaultPrevented || !(form instanceof HTMLFormElement) || form.method.toLowerCase() === 'get') {
+        return;
+    }
+    const button = event.submitter || form.querySelector('[type="submit"]');
+    if (button && !button.disabled) {
+        // Keep the submitter's name/value in the request after disabling it.
+        if (button.name) {
+            const hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.name = button.name;
+            hidden.value = button.value;
+            form.appendChild(hidden);
+        }
+        button.disabled = true;
+        button.insertAdjacentHTML('afterbegin', '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>');
+    }
+});
+
+// Auto-submit filter selects marked with data-autosubmit.
+document.querySelectorAll('[data-autosubmit]').forEach((el) => {
+    el.addEventListener('change', () => el.form?.requestSubmit());
+});
+
+// Charts are only loaded on pages that contain one.
+const charts = document.querySelectorAll('canvas[data-chart]');
+if (charts.length) {
+    import('chart.js/auto').then(({ default: Chart }) => {
+        Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+        Chart.defaults.color = '#5b6770';
+        charts.forEach((canvas) => new Chart(canvas, JSON.parse(canvas.dataset.chart)));
+    });
+}
+
+export { Collapse, Dropdown };

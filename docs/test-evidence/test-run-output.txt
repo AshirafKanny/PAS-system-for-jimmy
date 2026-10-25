@@ -1,0 +1,155 @@
+
+   PASS  Tests\Unit\AppointmentStatusTest
+  ✓ allowed transitions with data set "pending → confirmed"                                                      0.01s  
+  ✓ allowed transitions with data set "pending → declined"
+  ✓ allowed transitions with data set "pending → cancelled"
+  ✓ allowed transitions with data set "confirmed → cancelled"
+  ✓ allowed transitions with data set "confirmed → completed"
+  ✓ allowed transitions with data set "confirmed → no show"
+  ✓ forbidden transitions with data set "pending → completed"
+  ✓ forbidden transitions with data set "pending → no show"
+  ✓ forbidden transitions with data set "confirmed → pending"
+  ✓ forbidden transitions with data set "confirmed → declined"
+  ✓ forbidden transitions with data set "cancelled → confirmed"
+  ✓ forbidden transitions with data set "declined → confirmed"
+  ✓ forbidden transitions with data set "completed → no show"
+  ✓ forbidden transitions with data set "no show → completed"
+  ✓ forbidden transitions with data set "completed → cancelled"
+  ✓ only pending and confirmed are active
+  ✓ terminal statuses have no outgoing transitions
+
+   PASS  Tests\Feature\AdministrationTest
+  ✓ admin can create a service and add opening hours                                                             1.86s  
+  ✓ overlapping or inverted hours are rejected                                                                   0.08s  
+  ✓ service length is locked while upcoming appointments exist                                                   0.29s  
+  ✓ closure over existing bookings requires confirmation and keeps them                                          0.15s  
+  ✓ partial day closure                                                                                          0.07s  
+  ✓ booking rules can be updated and are audited                                                                 0.07s  
+  ✓ invalid booking rules are rejected                                                                           0.06s  
+  ✓ admin can create a scheduler with an extra permission                                                        0.08s  
+  ✓ role change is audited                                                                                       0.09s  
+  ✓ admin cannot demote or deactivate themselves                                                                 0.07s  
+  ✓ staff edit page does not open patient accounts                                                               0.08s  
+  ✓ patient account can be deactivated                                                                           0.17s  
+  ✓ audit log is read only                                                                                       0.05s  
+  ✓ audit log has no write routes                                                                                1.90s  
+
+   PASS  Tests\Feature\AppointmentLifecycleTest
+  ✓ staff can confirm a pending request                                                                          0.13s  
+  ✓ declining requires a reason and frees the slot                                                               0.10s  
+  ✓ patient can cancel before the cut off                                                                        0.10s  
+  ✓ patient cannot cancel inside the cut off                                                                     0.10s  
+  ✓ staff can cancel inside the cut off with a reason                                                            0.11s  
+  ✓ patient reschedule moves the appointment and requires reconfirmation                                         0.24s  
+  ✓ staff reschedule keeps confirmation and needs a reason                                                       0.12s  
+  ✓ cannot reschedule into a full slot                                                                           0.14s  
+  ✓ attendance can only be recorded after the start time                                                         0.12s  
+  ✓ no show can be recorded                                                                                      0.11s  
+  ✓ finished appointments cannot be changed through the ui                                                       0.14s  
+  ✓ lifecycle service rejects invalid transitions directly                                                       0.08s  
+  ✓ confirming a confirmed appointment is rejected                                                               0.09s  
+  ✓ appointment pages render with history                                                                        0.27s  
+
+   PASS  Tests\Feature\Auth\AuthenticationTest
+  ✓ login page renders                                                                                           0.06s  
+  ✓ users are sent to the dashboard for their role                                                               0.21s  
+  ✓ login records audit entry and last login                                                                     0.06s  
+  ✓ wrong password is rejected and logged without the password                                                   0.05s  
+  ✓ deactivated account cannot log in                                                                            0.05s  
+  ✓ deactivated user is signed out on next request                                                               0.09s  
+  ✓ login is rate limited                                                                                        0.09s  
+  ✓ user can log out                                                                                             0.05s  
+  ✓ guests are redirected to login from protected pages                                                          0.06s  
+  ✓ password reset link response does not reveal whether an account exists                                       0.45s  
+  ✓ password can be reset with a valid token                                                                     0.07s  
+  ✓ password reset rejects invalid token                                                                         0.26s  
+  ✓ user can change password with current password                                                               0.07s  
+
+   PASS  Tests\Feature\Auth\RegistrationTest
+  ✓ registration page renders                                                                                    0.07s  
+  ✓ patient can register                                                                                         0.06s  
+  ✓ public registration cannot grant a role or status                                                            0.09s  
+  ✓ registration requires valid input                                                                            0.05s  
+  ✓ email must be unique                                                                                         0.05s  
+  ✓ unverified patient cannot book                                                                               0.05s  
+
+   PASS  Tests\Feature\AuthorizationTest
+  ✓ patients cannot open staff or admin pages                                                                    0.14s  
+  ✓ schedulers can use staff pages but not administration                                                        0.21s  
+  ✓ administrators can open every page                                                                           0.39s  
+  ✓ patient cannot see or change another patients appointment                                                    0.17s  
+  ✓ patient cannot use staff actions on their own appointment                                                    0.12s  
+  ✓ staff with view only access cannot change appointments                                                       0.16s  
+  ✓ scheduler cannot change roles                                                                                0.06s  
+  ✓ profile update cannot change role or status                                                                  0.10s  
+  ✓ extra permission grants report export to a scheduler                                                         0.10s  
+
+   PASS  Tests\Feature\AvailabilityServiceTest
+  ✓ slots follow windows and duration and leave breaks                                                           0.06s  
+  ✓ slots inside minimum notice are excluded                                                                     0.06s  
+  ✓ dates outside the booking window have no slots                                                               0.05s  
+  ✓ closures remove overlapping slots only                                                                       0.06s  
+  ✓ service specific closure does not affect other services                                                      0.07s  
+  ✓ remaining capacity reflects active bookings                                                                  0.11s  
+  ✓ inactive service has no slots                                                                                0.04s  
+
+   PASS  Tests\Feature\BookingTest
+  ✓ booking pages render                                                                                         0.21s  
+  ✓ patient can request an appointment                                                                           0.08s  
+  ✓ auto approval mode confirms immediately                                                                      0.12s  
+  ✓ a full slot cannot be booked again                                                                           0.14s  
+  ✓ slot capacity allows exactly that many patients                                                              0.27s  
+  ✓ cancelled appointment frees its place                                                                        0.24s  
+  ✓ times outside opening hours are rejected                                                                     0.10s  
+  ✓ closure dates are rejected                                                                                   0.07s  
+  ✓ minimum notice and maximum advance are enforced                                                              0.08s  
+  ✓ patient cannot hold overlapping appointments                                                                 0.13s  
+  ✓ patient upcoming appointment limit is enforced                                                               0.19s  
+  ✓ inactive service cannot be booked                                                                            0.07s  
+  ✓ review page redirects when slot is no longer free                                                            0.13s  
+  ✓ invalid booking input is rejected                                                                            0.06s  
+  ✓ staff cannot use the patient booking flow                                                                    0.05s  
+
+   PASS  Tests\Feature\ConcurrentBookingTest
+  ✓ only one of many simultaneous requests gets a single place slot                                              6.39s  
+  ✓ simultaneous requests never exceed slot capacity                                                             7.79s  
+
+   PASS  Tests\Feature\DataIntegrityTest
+  ✓ database rejects a second booking of the same seat                                                           1.22s  
+  ✓ released seats do not conflict                                                                               0.07s  
+  ✓ references are unique                                                                                        0.06s  
+  ✓ invalid status values are rejected                                                                           0.05s  
+  ✓ foreign keys are enforced                                                                                    0.05s  
+  ✓ patients with appointments cannot be deleted                                                                 0.06s  
+  ✓ required fields are enforced                                                                                 0.05s  
+  ✓ failed booking rolls back every write                                                                        0.08s  
+
+   PASS  Tests\Feature\NotificationTest
+  ✓ in app notification is stored and shown                                                                      0.14s  
+  ✓ email contains no staff reason                                                                               0.08s  
+  ✓ request email states status accurately                                                                       0.06s  
+  ✓ reminders are sent once within the window                                                                    0.15s  
+  ✓ reschedule resets the reminder                                                                               0.10s  
+
+   PASS  Tests\Feature\PagesTest
+  ✓ public pages render                                                                                          0.20s  
+  ✓ security headers are sent                                                                                    0.05s  
+  ✓ user input is escaped in pages                                                                               0.15s  
+  ✓ search input is treated as text                                                                              0.08s  
+  ✓ staff and admin pages render with data                                                                       0.29s  
+  ✓ unknown pages show the custom error page                                                                     0.04s  
+
+   PASS  Tests\Feature\ReportTest
+  ✓ status counts match records in range                                                                         0.08s  
+  ✓ date status and service filters                                                                              0.08s  
+  ✓ per service breakdown and no show rate                                                                       0.07s  
+  ✓ daily totals include empty days                                                                              0.07s  
+  ✓ report page shows filtered figures                                                                           0.12s  
+  ✓ invalid report filters are rejected                                                                          0.09s  
+  ✓ csv export contains rows but no contact details                                                              0.10s  
+  ✓ csv cells that look like formulas are neutralised                                                            0.10s  
+  ✓ admin dashboard figures come from the database                                                               0.13s  
+
+  Tests:    125 passed (497 assertions)
+  Duration: 31.16s
+

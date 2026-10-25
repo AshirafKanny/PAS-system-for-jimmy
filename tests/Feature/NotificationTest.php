@@ -1,0 +1,87 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Appointment;
+use App\Notifications\AppointmentDeclined;
+use App\Notifications\AppointmentReminder;
+use App\Notifications\AppointmentRequested;
+use App\Services\AppointmentLifecycle;
+use App\Services\BookingService;
+use Illuminate\Support\Facades\Notification;
+use Tests\TestCase;
+
+class NotificationTest extends TestCase
+{
+    private function confirmedAt(string $start): Appointment
+    {
+        $patient = $this->patient();
+        $appointment = app(BookingService::class)->book($patient, $this->service(), $this->at($start), null, $patient);
+
+        return app(AppointmentLifecycle::class)->confirm($appointment, $this->scheduler());
+    }
+
+    public function test_in_app_notification_is_stored_and_shown(): void
+    {
+        $patient = $this->patient();
+        $appointment = app(BookingService::class)->book($patient, $this->service(), $this->at('2026-11-05 10:00'), null, $patient);
+
+        $this->assertSame(1, $patient->unreadNotifications()->count());
+        $this->actingAs($patient)->get(route('notifications.index'))
+            ->assertOk()
+            ->assertSee('Appointment request received')
+            ->assertSee($appointment->reference);
+        $this->assertSame(0, $patient->unreadNotifications()->count(), 'Viewing the list marks notifications as read');
+    }
+
+    public function test_email_contains_no_staff_reason(): void
+    {
+        Notification::fake();
+        $patient = $this->patient();
+        $appointment = app(BookingService::class)->book($patient, $this->service(), $this->at('2026-11-05 10:00'), null, $patient);
+        app(AppointmentLifecycle::class)->decline($appointment, $this->scheduler(), 'Internal staffing note');
+
+        Notification::assertSentTo($patient, AppointmentDeclined::class, function (AppointmentDeclined $n) use ($patient) {
+            $mail = implode(' ', $n->toMail($patient)->introLines);
+
+            return ! str_contains($mail, 'Internal staffing note')
+                && $n->toArray($patient)['reason'] === 'Internal staffing note';
+        });
+    }
+
+    public function test_request_email_states_status_accurately(): void
+    {
+        Notification::fake();
+        $patient = $this->patient();
+        app(BookingService::class)->book($patient, $this->service(), $this->at('2026-11-05 10:00'), null, $patient);
+
+        Notification::assertSentTo($patient, AppointmentRequested::class, fn ($n) => $n->toMail($patient)->subject === 'Appointment request received — '.$n->appointment->reference);
+    }
+
+    public function test_reminders_are_sent_once_within_the_window(): void
+    {
+        Notification::fake();
+        $soon = $this->confirmedAt('2026-11-03 10:00');   // 27 hours away
+        $later = $this->confirmedAt('2026-11-06 10:00');  // outside 24-hour window
+
+        $this->travelTo($this->at('2026-11-02 11:00'));    // now 23 hours before $soon
+        $this->artisan('appointments:send-reminders')->expectsOutput('Reminders queued: 1')->assertSuccessful();
+        $this->artisan('appointments:send-reminders')->expectsOutput('Reminders queued: 0');
+
+        Notification::assertSentToTimes($soon->patient, AppointmentReminder::class, 1);
+        Notification::assertNotSentTo($later->patient, AppointmentReminder::class);
+        $this->assertNotNull($soon->fresh()->reminder_sent_at);
+    }
+
+    public function test_reschedule_resets_the_reminder(): void
+    {
+        Notification::fake();
+        $appointment = $this->confirmedAt('2026-11-03 10:00');
+        $this->travelTo($this->at('2026-11-02 11:00'));
+        $this->artisan('appointments:send-reminders');
+
+        app(BookingService::class)->reschedule($appointment, $this->at('2026-11-05 10:00'), $this->scheduler(), 'Moved');
+
+        $this->assertNull($appointment->fresh()->reminder_sent_at);
+    }
+}
