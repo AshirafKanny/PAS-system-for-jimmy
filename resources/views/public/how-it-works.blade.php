@@ -1,8 +1,8 @@
 @php($rules = app(\App\Support\BookingRules::class)->all())
 <x-layouts.public title="How booking works">
-    <div class="container">
-        <x-page-header title="How booking works" />
+    <x-page-intro title="How booking works" subtitle="From creating your account to attending your appointment." />
 
+    <div class="container pb-5">
         <div class="prose">
             <ol class="d-grid gap-3 ps-3">
                 <li>
@@ -15,7 +15,7 @@
                 </li>
                 <li>
                     <strong>Pick a date and time.</strong>
-                    Only free times are shown. You can book from {{ $rules['min_notice_hours'] }} hour(s) ahead up to {{ $rules['max_advance_days'] }} days ahead.
+                    Only free times are shown. You can book from {{ $rules['min_notice_hours'] }} {{ Str::plural('hour', $rules['min_notice_hours']) }} ahead up to {{ $rules['max_advance_days'] }} days ahead.
                 </li>
                 <li>
                     <strong>Review and send your request.</strong>
@@ -28,7 +28,7 @@
                 </li>
                 <li>
                     <strong>Manage your appointment.</strong>
-                    You can reschedule up to {{ $rules['reschedule_cutoff_hours'] }} hours before and cancel up to {{ $rules['cancellation_cutoff_hours'] }} hours before the start time. After that, please contact the facility.
+                    You can reschedule up to {{ $rules['reschedule_cutoff_hours'] }} hours before and cancel up to {{ $rules['cancellation_cutoff_hours'] }} hours before the start time. After that, please <a href="{{ route('contact') }}">contact reception</a>.
                 </li>
             </ol>
 

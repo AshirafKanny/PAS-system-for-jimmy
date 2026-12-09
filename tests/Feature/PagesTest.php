@@ -13,10 +13,54 @@ class PagesTest extends TestCase
         $this->service(attributes: ['name' => 'General consultation']);
 
         foreach (['/', '/services', '/how-it-works', '/about', '/contact', '/privacy', '/terms', '/login', '/register', '/forgot-password'] as $url) {
-            $this->get($url)->assertOk()->assertSee('Academic prototype');
+            $this->get($url)->assertOk()->assertSee(config('app.name'))->assertDontSee('prototype');
         }
 
         $this->get('/services')->assertSee('General consultation');
+    }
+
+    public function test_facility_details_appear_on_public_pages(): void
+    {
+        $this->actingAs($this->admin())
+            ->put(route('admin.facility.update'), [
+                'facility_name' => 'Riverside Health Centre',
+                'facility_phone' => '+256 700 000 111',
+                'facility_email' => 'bookings@example.org',
+                'facility_address' => 'Plot 1, Example Road',
+                'facility_reception_hours' => 'Monday to Friday 08:00–17:00',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        auth()->logout();
+
+        $this->get('/contact')->assertOk()
+            ->assertSee('Riverside Health Centre')
+            ->assertSee('tel:+256700000111', false)
+            ->assertSee('bookings@example.org')
+            ->assertSee('Monday to Friday 08:00–17:00');
+
+        $this->get('/')->assertSee('Riverside Health Centre');
+        $this->assertDatabaseHas('audit_logs', ['event' => 'facility.updated']);
+    }
+
+    public function test_contact_page_hides_missing_details(): void
+    {
+        $this->get('/contact')->assertOk()->assertDontSee('Not yet confirmed')->assertDontSee('Telephone');
+    }
+
+    public function test_only_settings_managers_can_edit_facility_details(): void
+    {
+        $this->actingAs($this->scheduler())->get(route('admin.facility.edit'))->assertForbidden();
+        $this->actingAs($this->patient())->put(route('admin.facility.update'), ['facility_name' => 'X'])->assertForbidden();
+        $this->actingAs($this->admin())->get(route('admin.facility.edit'))->assertOk();
+    }
+
+    public function test_facility_details_are_validated(): void
+    {
+        $this->actingAs($this->admin())
+            ->put(route('admin.facility.update'), ['facility_name' => '', 'facility_phone' => 'call me', 'facility_email' => 'nope'])
+            ->assertSessionHasErrors(['facility_name', 'facility_phone', 'facility_email']);
     }
 
     public function test_security_headers_are_sent(): void

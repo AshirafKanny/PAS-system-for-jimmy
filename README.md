@@ -1,10 +1,6 @@
 # Patient Appointment System
 
-An online patient appointment scheduling system built as a final-year software engineering project, using the Joint Clinical Research Centre (JCRC), Lubowa, Uganda as its case study.
-
-> **Academic prototype.** This system is not affiliated with, approved by, or used by JCRC. All demonstration data is synthetic. Do not enter real patient or medical information.
-
-Patients request and manage appointments online. Scheduling staff review, confirm, reschedule and track appointments. Administrators configure services, opening hours, closures, booking rules and staff access.
+An online patient appointment scheduling system for clinics. Patients request and manage appointments online. Scheduling staff review, confirm, reschedule and track appointments. Administrators configure services, opening hours, closures, booking rules and staff access.
 
 | Document | Contents |
 |---|---|
@@ -80,24 +76,19 @@ npm install
 npm run build
 ```
 
-**8. Run it:**
+**8. Run it.** On Windows, double-click `start.bat`. It opens three windows and then the browser at http://127.0.0.1:8000:
 
-```bash
-php artisan serve
-```
+| Window | Command | Needed for |
+|---|---|---|
+| Web server | `php artisan serve` | The website itself |
+| Email queue | `php artisan queue:work` | Sending emails (confirmations, changes, password resets) |
+| Scheduler | `php artisan schedule:work` | Reminders, and declining requests that were never reviewed before their time |
 
-Open http://127.0.0.1:8000.
+Keep all three open while the system is in use. On other systems, run the three commands in separate terminals.
 
-For in-app notifications nothing else is needed. To also process queued emails and send scheduled reminders, run these in two more terminals:
+**9. Enter your facility details.** Sign in as an administrator and open **Facility details**. The name, telephone, email, address, reception hours and emergency number appear on the public website, the contact page and in emails. Empty fields are hidden.
 
-```bash
-php artisan queue:work
-php artisan schedule:work
-```
-
-Alternatively, `composer dev` starts the server, queue worker, scheduler and Vite together.
-
-## Demonstration accounts
+## Sample accounts
 
 Created by `php artisan migrate --seed` in non-production environments only. All passwords are `Password123`.
 
@@ -115,17 +106,21 @@ To start again from a clean database:
 php artisan migrate:fresh --seed
 ```
 
-## Email in development
+## Sending real email
 
-`MAIL_MAILER=log` writes every outgoing email, including email-verification and password-reset links, to `storage/logs/laravel.log`. Open that file to follow a link during a demonstration. To see emails in an inbox-style viewer instead, run [Mailpit](https://mailpit.axllent.org) and set:
+Out of the box, `MAIL_MAILER=log` writes every email (including verification and password-reset links) to `storage/logs/laravel.log` instead of sending it. To send real email, put your provider's SMTP details in `.env`, for example:
 
 ```ini
 MAIL_MAILER=smtp
-MAIL_HOST=127.0.0.1
-MAIL_PORT=1025
+MAIL_HOST=smtp.your-provider.com
+MAIL_PORT=587
+MAIL_USERNAME=your-username
+MAIL_PASSWORD=your-password
+MAIL_FROM_ADDRESS=bookings@your-domain.com
+MAIL_FROM_NAME="Your Facility Name"
 ```
 
-Emails are queued, so `php artisan queue:work` must be running for them to be sent.
+Then run `php artisan config:clear`. Emails are queued, so the email queue window from `start.bat` must be running.
 
 ## Tests
 
@@ -150,9 +145,8 @@ Booking behaviour is changed in the app under **Administration → Booking rules
 
 The application time zone is `Africa/Kampala`, set in `config/app.php` and overridable with `APP_TIMEZONE`.
 
-## Known limitations
+## Current scope
 
-- Prototype only: not deployed, not load-tested, and not reviewed by the facility.
 - SMS and WhatsApp notifications are not implemented.
 - There is no provider/clinician role. Slots belong to services, not to individual clinicians.
 - Staff accounts receive an initial password from the administrator, not an emailed invitation.

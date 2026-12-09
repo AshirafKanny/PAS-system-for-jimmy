@@ -8,15 +8,15 @@
     $status = session('status');
     $success = session('success') ?? ($status ? ($statusMessages[$status] ?? $status) : null);
 
-    // With the log mailer nothing leaves the computer, so say so rather than implying delivery.
-    $mailIsLogged = in_array(config('mail.default'), ['log', 'array'], true);
+    // On a local install without a mail server nothing leaves the computer, so say so rather than implying delivery.
+    $mailIsLogged = app()->isLocal() && in_array(config('mail.default'), ['log', 'array'], true);
     $sentEmail = in_array($status, ['verification-link-sent'], true) || str_contains((string) $status, 'password reset link');
 @endphp
 
 @if ($mailIsLogged && $sentEmail)
     <div class="alert alert-warning d-flex gap-2 align-items-start" role="note">
         <i class="bi bi-info-circle" aria-hidden="true"></i>
-        <div>Development mode: email is not delivered. The message was written to <code>storage/logs/laravel.log</code> &mdash; open the link from there.</div>
+        <div>No mail server is configured on this installation, so the email was written to <code>storage/logs/laravel.log</code>. Open the link from there, or set the <code>MAIL_*</code> values in <code>.env</code> to send real email.</div>
     </div>
 @endif
 

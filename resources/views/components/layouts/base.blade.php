@@ -1,41 +1,17 @@
-@props(['title' => null])
+@props(['title' => null, 'bodyClass' => null])
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex">
-    <title>{{ $title ? $title.' · ' : '' }}{{ config('app.name') }}</title>
+    <meta name="theme-color" content="#0b6e6e">
+    <title>{{ $title ? $title.' · ' : '' }}{{ $facility->name() }}</title>
     @vite(['resources/scss/app.scss', 'resources/js/app.js'])
 </head>
-<body>
+<body @class([$bodyClass])>
     <a href="#main" class="skip-link">Skip to main content</a>
 
-    <div class="prototype-notice py-1">
-        <div class="container">
-            Academic prototype. Not an official service of any health facility. Use made-up details only &mdash; never real medical information.
-        </div>
-    </div>
-
-    {{ $nav }}
-
-    <main id="main" class="py-4" tabindex="-1">
-        <div class="container">
-            <x-flash />
-        </div>
-        {{ $slot }}
-    </main>
-
-    <footer class="site-footer py-3 mt-4">
-        <div class="container d-flex flex-column flex-md-row gap-2 justify-content-between">
-            <span>{{ config('app.name') }} &middot; Final-year project prototype</span>
-            <nav aria-label="Footer" class="d-flex gap-3">
-                <a href="{{ route('privacy') }}">Privacy notice</a>
-                <a href="{{ route('terms') }}">Terms of use</a>
-                <a href="{{ route('contact') }}">Contact</a>
-            </nav>
-        </div>
-    </footer>
+    {{ $slot }}
 
     <div class="modal fade" id="confirm-modal" tabindex="-1" aria-labelledby="confirm-modal-title" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">

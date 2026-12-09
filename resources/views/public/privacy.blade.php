@@ -1,13 +1,9 @@
 <x-layouts.public title="Privacy notice">
-    <div class="container">
-        <x-page-header title="Privacy notice" subtitle="How this prototype handles personal information." />
+    <x-page-intro title="Privacy notice" :subtitle="'How '.$facility->name().' handles the personal information you give us when you book online.'" />
 
+    <div class="container pb-5">
         <div class="prose">
-            <div class="alert alert-warning" role="note">
-                This is an academic prototype. Use made-up details when trying it out. Do not enter real health information.
-            </div>
-
-            <h2>What we collect</h2>
+            <h2 class="mt-0">What we collect</h2>
             <ul>
                 <li><strong>Account details:</strong> your name, email address, phone number, date of birth and password (stored only as a one-way hash).</li>
                 <li><strong>Optional:</strong> an existing clinic number, if you choose to add one to your profile.</li>
@@ -39,15 +35,15 @@
 
             <h2>How long we keep it</h2>
             <p>
-                Appointment records are kept for the life of the prototype so that history and reports remain accurate.
+                Appointment records are kept so that your history and our attendance reports remain accurate.
                 If an account is deactivated, its appointment history is kept but it can no longer be used to sign in.
-                A formal retention period would need to be agreed with the facility before any real use.
+                You can ask us to deactivate your account at any time.
             </p>
 
             <h2>Your rights</h2>
             <p>
                 Uganda's Data Protection and Privacy Act, 2019 gives individuals rights over their personal data, including the right to access it and to have inaccurate data corrected.
-                You can view and correct your details on your account settings page at any time. For other requests, contact the system administrator.
+                You can view and correct your details on your account settings page at any time. For other requests, <a href="{{ route('contact') }}">contact us</a>.
             </p>
 
             <h2>Security</h2>

@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Appointment;
+use App\Support\Facility;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -45,7 +46,9 @@ abstract class AppointmentNotification extends Notification implements ShouldQue
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
+        $facility = app(Facility::class);
+
+        $mail = (new MailMessage)
             ->subject($this->subject().' — '.$this->appointment->reference)
             ->greeting('Hello '.$notifiable->name.',')
             ->line($this->message())
@@ -53,7 +56,14 @@ abstract class AppointmentNotification extends Notification implements ShouldQue
             ->line('Service: '.$this->appointment->service->name)
             ->line('Date and time: '.$this->appointment->starts_at->format('l j F Y, H:i'))
             ->action('View appointment', $this->url())
-            ->line('Sign in to see full details. Please do not reply to this email.');
+            ->line('Sign in to see full details. Please do not reply to this email.')
+            ->salutation('Regards, '.$facility->name());
+
+        if ($phone = $facility->get('facility_phone')) {
+            $mail->line('For questions, call '.$phone.'.');
+        }
+
+        return $mail;
     }
 
     public function toArray(object $notifiable): array

@@ -17,6 +17,8 @@
             </div>
             @if ($showActor && $change->actor)
                 <div class="small text-muted">by {{ $change->actor->name }}</div>
+            @elseif ($showActor && $change->changed_by === null)
+                <div class="small text-muted">by the system</div>
             @endif
             @if ($change->reason)
                 <div class="small">Reason: {{ $change->reason }}</div>

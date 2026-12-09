@@ -88,6 +88,8 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     Route::middleware('permission:'.Abilities::SETTINGS_MANAGE)->group(function () {
         Route::get('/settings', [Admin\SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [Admin\SettingsController::class, 'update'])->name('settings.update');
+        Route::get('/facility', [Admin\FacilityController::class, 'edit'])->name('facility.edit');
+        Route::put('/facility', [Admin\FacilityController::class, 'update'])->name('facility.update');
     });
 
     Route::middleware('permission:'.Abilities::USERS_MANAGE)->group(function () {

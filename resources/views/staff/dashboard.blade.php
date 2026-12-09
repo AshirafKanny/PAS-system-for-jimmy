@@ -1,24 +1,16 @@
 <x-layouts.app title="Today">
     <x-page-header title="Today" :subtitle="now()->format('l j F Y')">
         <x-slot:actions>
-            <a href="{{ route('staff.schedule', ['view' => 'day']) }}" class="btn btn-outline-primary">Day schedule</a>
+            <a href="{{ route('staff.schedule', ['view' => 'day']) }}" class="btn btn-outline-secondary"><i class="bi bi-calendar3 me-1" aria-hidden="true"></i>Day schedule</a>
+            <a href="{{ route('staff.appointments.index', ['status' => 'pending']) }}" class="btn btn-primary">Review requests</a>
         </x-slot:actions>
     </x-page-header>
 
     <div class="row g-3 mb-4">
-        @foreach ([
-            ['Booked today', $counts['today']],
-            ['Still to attend', $counts['confirmed']],
-            ['Attended', $counts['completed']],
-            ['No-shows', $counts['no_show']],
-        ] as [$label, $value])
-            <div class="col-6 col-lg-3">
-                <div class="card stat"><div class="card-body">
-                    <div class="stat-label">{{ $label }}</div>
-                    <div class="stat-value">{{ $value }}</div>
-                </div></div>
-            </div>
-        @endforeach
+        <div class="col-6 col-lg-3"><x-stat label="Booked today" :value="$counts['today']" icon="calendar-day" /></div>
+        <div class="col-6 col-lg-3"><x-stat label="Still to attend" :value="$counts['confirmed']" icon="hourglass-split" tone="info" /></div>
+        <div class="col-6 col-lg-3"><x-stat label="Attended" :value="$counts['completed']" icon="check2-circle" tone="success" /></div>
+        <div class="col-6 col-lg-3"><x-stat label="No-shows" :value="$counts['no_show']" icon="person-x" tone="danger" /></div>
     </div>
 
     <div class="row g-4">
@@ -73,7 +65,7 @@
             <div class="card mb-4">
                 <div class="card-header d-flex justify-content-between">
                     <span>Requests awaiting review <span class="badge text-bg-warning ms-1">{{ $pendingTotal }}</span></span>
-                    <a href="{{ route('staff.appointments.index', ['status' => 'pending']) }}" class="small fw-normal">View all</a>
+                    <a href="{{ route('staff.appointments.index', ['status' => 'pending']) }}" class="small">View all</a>
                 </div>
                 @if ($pending->isEmpty())
                     <x-empty-state icon="check2-circle" title="No requests waiting" />

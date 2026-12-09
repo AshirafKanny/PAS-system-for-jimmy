@@ -16,32 +16,18 @@
 
     <div class="row g-3 mb-4">
         <div class="col-6 col-lg-3">
-            <div class="card stat h-100"><div class="card-body">
-                <div class="stat-label">Patient accounts</div>
-                <div class="stat-value">{{ number_format($patientCount) }}</div>
-                <div class="small text-muted">{{ $newPatients }} new in period</div>
-            </div></div>
+            <x-stat label="Patient accounts" :value="number_format($patientCount)" icon="people">{{ $newPatients }} new in period</x-stat>
         </div>
         <div class="col-6 col-lg-3">
-            <div class="card stat h-100"><div class="card-body">
-                <div class="stat-label">Appointments in period</div>
-                <div class="stat-value">{{ number_format($total) }}</div>
-                <div class="small text-muted">by scheduled date</div>
-            </div></div>
+            <x-stat label="Appointments in period" :value="number_format($total)" icon="calendar2-week" tone="info">by scheduled date</x-stat>
         </div>
         <div class="col-6 col-lg-3">
-            <div class="card stat h-100"><div class="card-body">
-                <div class="stat-label">No-show rate</div>
-                <div class="stat-value">{{ $noShowRate === null ? '—' : $noShowRate.'%' }}</div>
-                <div class="small text-muted">of attended + missed</div>
-            </div></div>
+            <x-stat label="No-show rate" :value="$noShowRate === null ? '—' : $noShowRate.'%'" icon="person-x" tone="danger">of attended and missed</x-stat>
         </div>
         <div class="col-6 col-lg-3">
-            <div class="card stat h-100"><div class="card-body">
-                <div class="stat-label">Upcoming</div>
-                <div class="stat-value">{{ $upcomingConfirmed + $upcomingPending }}</div>
-                <div class="small text-muted"><a href="{{ route('staff.appointments.index', ['status' => 'pending']) }}">{{ $upcomingPending }} awaiting review</a></div>
-            </div></div>
+            <x-stat label="Upcoming" :value="$upcomingConfirmed + $upcomingPending" icon="hourglass-split" tone="warning">
+                <a href="{{ route('staff.appointments.index', ['status' => 'pending']) }}">{{ $upcomingPending }} awaiting review</a>
+            </x-stat>
         </div>
     </div>
 
@@ -80,7 +66,7 @@
             <div class="card">
                 <div class="card-header d-flex justify-content-between">
                     <span>Service usage</span>
-                    <a href="{{ route('staff.reports.index', ['from' => $filters['from']->toDateString(), 'to' => $filters['to']->toDateString()]) }}" class="small fw-normal">Full report</a>
+                    <a href="{{ route('staff.reports.index', ['from' => $filters['from']->toDateString(), 'to' => $filters['to']->toDateString()]) }}" class="small">Full report</a>
                 </div>
                 <div class="table-responsive">
                     <table class="table mb-0">

@@ -1,5 +1,5 @@
 import 'bootstrap-icons/font/bootstrap-icons.css';
-import { Collapse, Dropdown, Modal } from 'bootstrap';
+import { Collapse, Dropdown, Modal, Offcanvas } from 'bootstrap';
 
 // Confirmation for destructive actions: <form data-confirm="Cancel this appointment?">
 const confirmModalEl = document.getElementById('confirm-modal');
@@ -69,4 +69,4 @@ if (charts.length) {
     });
 }
 
-export { Collapse, Dropdown };
+export { Collapse, Dropdown, Offcanvas };

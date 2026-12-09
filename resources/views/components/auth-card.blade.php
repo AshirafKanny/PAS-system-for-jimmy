@@ -1,23 +1,46 @@
 @props(['title', 'subtitle' => null, 'wide' => false])
-<x-layouts.public :title="$title">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div @class(['col-sm-10', 'col-md-8 col-lg-6' => $wide, 'col-md-6 col-lg-4' => ! $wide])>
-                <div class="card">
-                    <div class="card-body p-4">
-                        <h1 class="h4 mb-1">{{ $title }}</h1>
-                        @if ($subtitle)
-                            <p class="text-muted mb-4">{{ $subtitle }}</p>
-                        @else
-                            <div class="mb-3"></div>
-                        @endif
-                        {{ $slot }}
-                    </div>
-                </div>
+<x-layouts.base :title="$title">
+    <div class="auth-shell">
+        <aside class="auth-aside" aria-hidden="true">
+            <a class="brand" href="{{ route('home') }}" tabindex="-1">
+                <span class="brand-mark">{{ $facility->initials() }}</span>
+                <span class="brand-name">{{ $facility->name() }}</span>
+            </a>
+            <div class="mt-5 pt-lg-4 position-relative">
+                <h2>Your clinic appointments, in one place.</h2>
+                <ul>
+                    <li><i class="bi bi-calendar-check"></i><span>See the times that are actually free and request one in a few steps.</span></li>
+                    <li><i class="bi bi-bell"></i><span>Get notified as soon as staff confirm or change your appointment.</span></li>
+                    <li><i class="bi bi-arrow-repeat"></i><span>Reschedule or cancel online without phoning reception.</span></li>
+                </ul>
+            </div>
+            <div class="auth-aside-foot">&copy; {{ now()->year }} {{ $facility->name() }}</div>
+        </aside>
+
+        <main id="main" class="auth-main" tabindex="-1">
+            <div class="auth-top">
+                <a class="brand d-lg-none" href="{{ route('home') }}">
+                    <span class="brand-mark" aria-hidden="true">{{ $facility->initials() }}</span>
+                    <span class="brand-name">{{ $facility->shortName() }}</span>
+                </a>
+                <a href="{{ route('home') }}" class="small text-muted ms-auto"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to website</a>
+            </div>
+
+            <div @class(['auth-form', 'is-wide' => $wide])>
+                <h1>{{ $title }}</h1>
+                @if ($subtitle)
+                    <p class="auth-subtitle">{{ $subtitle }}</p>
+                @else
+                    <div class="mb-4"></div>
+                @endif
+
+                <x-flash />
+                {{ $slot }}
+
                 @isset($footer)
-                    <p class="text-center mt-3">{{ $footer }}</p>
+                    <p class="auth-foot">{{ $footer }}</p>
                 @endisset
             </div>
-        </div>
+        </main>
     </div>
-</x-layouts.public>
+</x-layouts.base>

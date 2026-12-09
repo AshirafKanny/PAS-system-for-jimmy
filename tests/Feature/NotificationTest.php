@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\AppointmentStatus;
 use App\Models\Appointment;
 use App\Notifications\AppointmentDeclined;
 use App\Notifications\AppointmentReminder;
@@ -71,6 +72,29 @@ class NotificationTest extends TestCase
         Notification::assertSentToTimes($soon->patient, AppointmentReminder::class, 1);
         Notification::assertNotSentTo($later->patient, AppointmentReminder::class);
         $this->assertNotNull($soon->fresh()->reminder_sent_at);
+    }
+
+    public function test_unreviewed_requests_expire_once_their_time_has_passed(): void
+    {
+        Notification::fake();
+        $patient = $this->patient();
+        $service = $this->service();
+        $past = app(BookingService::class)->book($patient, $service, $this->at('2026-11-03 10:00'), null, $patient);
+        $future = app(BookingService::class)->book($patient, $service, $this->at('2026-11-05 10:00'), null, $patient);
+        $confirmed = $this->confirmedAt('2026-11-03 11:00');
+
+        $this->travelTo($this->at('2026-11-03 12:00'));
+        $this->artisan('appointments:expire-pending')->expectsOutput('Expired requests: 1')->assertSuccessful();
+
+        $past->refresh();
+        $this->assertSame(AppointmentStatus::Declined, $past->status);
+        $this->assertNull($past->seat_number);
+        $this->assertDatabaseHas('appointment_status_changes', ['appointment_id' => $past->id, 'to_status' => 'declined', 'changed_by' => null]);
+        $this->assertSame(AppointmentStatus::Pending, $future->fresh()->status);
+        $this->assertSame(AppointmentStatus::Confirmed, $confirmed->fresh()->status);
+        Notification::assertSentTo($patient, AppointmentDeclined::class);
+
+        $this->artisan('appointments:expire-pending')->expectsOutput('Expired requests: 0');
     }
 
     public function test_reschedule_resets_the_reminder(): void

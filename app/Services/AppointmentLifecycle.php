@@ -42,7 +42,8 @@ class AppointmentLifecycle
         return $this->transition($appointment, AppointmentStatus::NoShow, $actor);
     }
 
-    public function transition(Appointment $appointment, AppointmentStatus $to, User $actor, ?string $reason = null): Appointment
+    /** A null actor means the system made the change (for example, expiring an unreviewed request). */
+    public function transition(Appointment $appointment, AppointmentStatus $to, ?User $actor, ?string $reason = null): Appointment
     {
         $appointment = DB::transaction(function () use ($appointment, $to, $actor, $reason) {
             $appointment = Appointment::query()->lockForUpdate()->findOrFail($appointment->id);
@@ -68,7 +69,7 @@ class AppointmentLifecycle
             $appointment->statusChanges()->save(new AppointmentStatusChange([
                 'from_status' => $from,
                 'to_status' => $to,
-                'changed_by' => $actor->id,
+                'changed_by' => $actor?->id,
                 'reason' => $reason,
             ]));
 
@@ -85,12 +86,12 @@ class AppointmentLifecycle
         return $appointment;
     }
 
-    private function notifyPatient(Appointment $appointment, User $actor): void
+    private function notifyPatient(Appointment $appointment, ?User $actor): void
     {
         $notification = match ($appointment->status) {
             AppointmentStatus::Confirmed => new AppointmentConfirmed($appointment),
             AppointmentStatus::Declined => new AppointmentDeclined($appointment),
-            AppointmentStatus::Cancelled => new AppointmentCancelled($appointment, $actor->id === $appointment->patient_id),
+            AppointmentStatus::Cancelled => new AppointmentCancelled($appointment, $actor?->id === $appointment->patient_id),
             default => null,
         };
 

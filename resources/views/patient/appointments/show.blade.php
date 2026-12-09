@@ -49,6 +49,12 @@
                         @elseif ($canCancel->message() !== $canReschedule->message())
                             <p class="small text-muted mb-0">{{ $canCancel->message() }}</p>
                         @endif
+
+                        @if ((! $canCancel->allowed() || ! $canReschedule->allowed()) && ($phone = $facility->get('facility_phone')))
+                            <a href="{{ $facility->telLink($phone) }}" class="btn btn-outline-secondary mt-3">
+                                <i class="bi bi-telephone me-1" aria-hidden="true"></i>Call reception: {{ $phone }}
+                            </a>
+                        @endif
                     </div>
                 </div>
             @endif
