@@ -22,6 +22,9 @@
                     <x-input name="facility_address" label="Address" :value="$details['facility_address']" maxlength="255" />
                     <x-input name="facility_reception_hours" label="Reception hours" :value="$details['facility_reception_hours']" maxlength="255" help="For example: Monday to Friday 08:00–17:00, Saturday 09:00–13:00" />
                     <x-input name="facility_emergency_phone" type="tel" label="Emergency telephone" :value="$details['facility_emergency_phone']" maxlength="30" autocomplete="off" help="Shown with the advice not to use online booking for emergencies." />
+
+                    <h2 class="form-section-title">Staff alerts</h2>
+                    <x-input name="request_alert_email" type="email" label="Email for new requests" :value="$details['request_alert_email']" maxlength="120" autocomplete="off" help="An email is sent here every time a patient books online. Not shown to patients. Leave empty to turn alerts off." />
                 </div>
                 <div class="card-footer">
                     <button type="submit" class="btn btn-primary">Save details</button>

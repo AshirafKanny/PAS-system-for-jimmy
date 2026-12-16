@@ -7,6 +7,8 @@ use App\Models\Appointment;
 use App\Notifications\AppointmentDeclined;
 use App\Notifications\AppointmentReminder;
 use App\Notifications\AppointmentRequested;
+use App\Notifications\NewAppointmentRequestAlert;
+use App\Support\Facility;
 use App\Services\AppointmentLifecycle;
 use App\Services\BookingService;
 use Illuminate\Support\Facades\Notification;
@@ -57,6 +59,50 @@ class NotificationTest extends TestCase
         app(BookingService::class)->book($patient, $this->service(), $this->at('2026-11-05 10:00'), null, $patient);
 
         Notification::assertSentTo($patient, AppointmentRequested::class, fn ($n) => $n->toMail($patient)->subject === 'Appointment request received — '.$n->appointment->reference);
+    }
+
+    public function test_new_request_is_emailed_to_the_alert_address(): void
+    {
+        Notification::fake();
+        app(Facility::class)->update(['request_alert_email' => 'alerts@example.test']);
+        $patient = $this->patient();
+        $appointment = app(BookingService::class)->book($patient, $this->service(), $this->at('2026-11-05 10:00'), null, $patient);
+
+        Notification::assertSentOnDemand(NewAppointmentRequestAlert::class, function ($n, $channels, $notifiable) use ($appointment, $patient) {
+            $mail = $n->toMail($notifiable);
+
+            return $notifiable->routes['mail'] === 'alerts@example.test'
+                && $mail->subject === 'New appointment request — '.$appointment->reference
+                && in_array('Patient: '.$patient->name, $mail->introLines, true)
+                && $mail->actionUrl === route('staff.appointments.show', $appointment);
+        });
+    }
+
+    public function test_no_alert_when_staff_book_or_no_address_is_set(): void
+    {
+        Notification::fake();
+        $patient = $this->patient();
+        app(BookingService::class)->book($patient, $this->service(), $this->at('2026-11-05 10:00'), null, $patient);
+
+        app(Facility::class)->update(['request_alert_email' => 'alerts@example.test']);
+        app(BookingService::class)->book($this->patient(), $this->service(), $this->at('2026-11-05 11:00'), null, $this->scheduler());
+
+        Notification::assertSentOnDemandTimes(NewAppointmentRequestAlert::class, 0);
+    }
+
+    public function test_admin_can_set_the_alert_address(): void
+    {
+        $this->actingAs($this->admin())->put(route('admin.facility.update'), [
+            'facility_name' => 'Test Clinic',
+            'request_alert_email' => 'not-an-email',
+        ])->assertSessionHasErrors('request_alert_email');
+
+        $this->actingAs($this->admin())->put(route('admin.facility.update'), [
+            'facility_name' => 'Test Clinic',
+            'request_alert_email' => 'alerts@example.test',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('alerts@example.test', app(Facility::class)->get('request_alert_email'));
     }
 
     public function test_reminders_are_sent_once_within_the_window(): void

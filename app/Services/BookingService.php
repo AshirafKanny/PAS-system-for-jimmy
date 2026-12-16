@@ -10,12 +10,15 @@ use App\Models\Service;
 use App\Models\User;
 use App\Notifications\AppointmentRequested;
 use App\Notifications\AppointmentRescheduled;
+use App\Notifications\NewAppointmentRequestAlert;
 use App\Support\BookingRules;
+use App\Support\Facility;
 use App\Support\Slot;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * Creates and moves appointments.
@@ -32,6 +35,7 @@ class BookingService
         private readonly AvailabilityService $availability,
         private readonly BookingRules $rules,
         private readonly AuditLogger $audit,
+        private readonly Facility $facility,
     ) {}
 
     public function book(User $patient, Service $service, CarbonInterface $start, ?string $note, User $actor): Appointment
@@ -71,6 +75,11 @@ class BookingService
         }, 3));
 
         $patient->notify(new AppointmentRequested($appointment->load('service')));
+
+        if ($actor->is($patient) && ($alertEmail = $this->facility->get('request_alert_email'))) {
+            Notification::route('mail', $alertEmail)
+                ->notify(new NewAppointmentRequestAlert($appointment->load('patient')));
+        }
 
         return $appointment;
     }

@@ -29,6 +29,7 @@ class FacilityController extends Controller
             'facility_reception_hours' => ['nullable', 'string', 'max:255'],
             'facility_emergency_phone' => $phone,
             'facility_about' => ['nullable', 'string', 'max:255'],
+            'request_alert_email' => ['nullable', 'email', 'max:120'],
         ], [
             'facility_phone.regex' => 'Use digits, spaces, +, - and brackets only.',
             'facility_emergency_phone.regex' => 'Use digits, spaces, +, - and brackets only.',

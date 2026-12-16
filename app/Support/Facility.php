@@ -19,6 +19,8 @@ class Facility
         'facility_reception_hours',
         'facility_emergency_phone',
         'facility_about',
+        // Internal: receives an email for every new online booking. Never shown to patients.
+        'request_alert_email',
     ];
 
     private ?array $values = null;
