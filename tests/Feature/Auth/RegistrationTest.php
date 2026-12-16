@@ -3,7 +3,6 @@
 namespace Tests\Feature\Auth;
 
 use App\Models\User;
-use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
@@ -39,7 +38,8 @@ class RegistrationTest extends TestCase
         $this->assertFalse($user->isStaff());
         $this->assertSame('1990-05-14', $user->patientProfile->date_of_birth->toDateString());
         $this->assertNotSame('Secret123', $user->password);
-        Notification::assertSentTo($user, VerifyEmail::class);
+        $this->assertNotNull($user->email_verified_at);
+        Notification::assertNothingSent();
         $this->assertDatabaseHas('audit_logs', ['event' => 'auth.registered', 'user_id' => $user->id]);
     }
 
@@ -50,7 +50,6 @@ class RegistrationTest extends TestCase
         $user = User::where('email', 'sarah@example.test')->firstOrFail();
         $this->assertSame(['patient'], $user->getRoleNames()->all());
         $this->assertTrue($user->is_active);
-        $this->assertNull($user->email_verified_at);
     }
 
     public function test_registration_requires_valid_input(): void
@@ -75,10 +74,11 @@ class RegistrationTest extends TestCase
         $this->post('/register', $this->payload())->assertSessionHasErrors('email');
     }
 
-    public function test_unverified_patient_cannot_book(): void
+    public function test_new_patient_can_book_straight_away(): void
     {
-        $patient = User::factory()->unverified()->patient()->create();
+        $this->post('/register', $this->payload());
 
-        $this->actingAs($patient)->get('/book')->assertRedirect('/email/verify');
+        $this->get('/book')->assertOk();
+        $this->get('/email/verify')->assertNotFound();
     }
 }

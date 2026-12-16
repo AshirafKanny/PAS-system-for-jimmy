@@ -108,7 +108,7 @@ php artisan migrate:fresh --seed
 
 ## Sending real email
 
-Out of the box, `MAIL_MAILER=log` writes every email (including verification and password-reset links) to `storage/logs/laravel.log` instead of sending it. To send real email, put your provider's SMTP details in `.env`, for example:
+Out of the box, `MAIL_MAILER=log` writes every email (including password-reset links) to `storage/logs/laravel.log` instead of sending it. To send real email, put your provider's SMTP details in `.env`, for example:
 
 ```ini
 MAIL_MAILER=smtp

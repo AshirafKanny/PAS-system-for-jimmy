@@ -6,8 +6,8 @@
         <div class="prose">
             <ol class="d-grid gap-3 ps-3">
                 <li>
-                    <strong>Create an account and verify your email.</strong>
-                    You need a name, email address, phone number and date of birth. We send a link to confirm your email address before you can book.
+                    <strong>Create an account.</strong>
+                    You need a name, email address, phone number and date of birth. Your account is ready to use as soon as it is created.
                 </li>
                 <li>
                     <strong>Choose a service.</strong>

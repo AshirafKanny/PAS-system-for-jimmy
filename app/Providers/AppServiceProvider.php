@@ -36,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
 
         Event::subscribe(RecordAuthenticationActivity::class);
 
-        // Framework emails (verification, password reset) use app.name for their header and sender.
+        // Framework emails (password reset) use app.name for their header and sender.
         $this->app->booted(function () {
             if ($name = $this->app->make(Facility::class)->get('facility_name')) {
                 config(['app.name' => $name, 'mail.from.name' => $name]);

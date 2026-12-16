@@ -27,7 +27,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Patients
-Route::middleware(['auth', 'verified', 'role:patient'])->name('patient.')->group(function () {
+Route::middleware(['auth', 'role:patient'])->name('patient.')->group(function () {
     Route::get('/my', Patient\DashboardController::class)->name('dashboard');
 
     Route::controller(Patient\BookingController::class)->group(function () {

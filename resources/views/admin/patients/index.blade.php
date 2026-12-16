@@ -28,7 +28,7 @@
                         @foreach ($patients as $patient)
                             <tr @class(['text-muted' => ! $patient->is_active])>
                                 <td>{{ $patient->name }}</td>
-                                <td>{{ $patient->email }} @unless ($patient->hasVerifiedEmail())<span class="badge text-bg-light border">Unverified</span>@endunless</td>
+                                <td>{{ $patient->email }}</td>
                                 <td class="font-tabular">{{ $patient->phone }}</td>
                                 <td>{{ $patient->created_at->format('j M Y') }}</td>
                                 <td class="font-tabular">

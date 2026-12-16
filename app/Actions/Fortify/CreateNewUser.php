@@ -36,6 +36,8 @@ class CreateNewUser implements CreatesNewUsers
                 'phone' => $input['phone'],
                 'password' => $input['password'],
             ]);
+            // No email confirmation step: the account can be used as soon as it is created.
+            $user->forceFill(['email_verified_at' => now()])->save();
 
             $user->patientProfile()->create(['date_of_birth' => $input['date_of_birth']]);
             $user->assignRole(User::ROLE_PATIENT);

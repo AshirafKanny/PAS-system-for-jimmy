@@ -57,8 +57,6 @@
                         <dl class="small mb-0">
                             <dt>I can't cancel or reschedule online.</dt>
                             <dd class="text-muted">Changes close a set number of hours before the appointment. After that, please contact reception directly.</dd>
-                            <dt>I didn't receive the verification email.</dt>
-                            <dd class="text-muted">Check your spam folder, then sign in and use "Send the link again" on the verification page.</dd>
                             <dt>I forgot my password.</dt>
                             <dd class="text-muted mb-0">Use <a href="{{ route('password.request') }}">Forgot password</a> on the sign-in page to choose a new one.</dd>
                         </dl>

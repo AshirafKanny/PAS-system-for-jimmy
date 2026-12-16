@@ -85,6 +85,112 @@ class ReportService
             ->values();
     }
 
+    /**
+     * Appointments per day split by outcome group, keyed by Y-m-d, including empty days.
+     *
+     * @return Collection<string, array{attended: int, no_show: int, not_held: int, open: int}>
+     */
+    public function dailyOutcomes(array $filters): Collection
+    {
+        $rows = $this->query($filters)
+            ->toBase()
+            ->selectRaw('DATE(starts_at) as day')
+            ->selectRaw("SUM(status = 'completed') as attended")
+            ->selectRaw("SUM(status = 'no_show') as no_show")
+            ->selectRaw("SUM(status IN ('cancelled', 'declined')) as not_held")
+            ->selectRaw("SUM(status IN ('pending', 'confirmed')) as open")
+            ->groupBy('day')
+            ->get()
+            ->keyBy('day');
+
+        return collect(CarbonPeriod::create($filters['from'], $filters['to']))
+            ->mapWithKeys(function ($day) use ($rows) {
+                $row = $rows->get($day->toDateString());
+
+                return [$day->toDateString() => [
+                    'attended' => (int) ($row->attended ?? 0),
+                    'no_show' => (int) ($row->no_show ?? 0),
+                    'not_held' => (int) ($row->not_held ?? 0),
+                    'open' => (int) ($row->open ?? 0),
+                ]];
+            });
+    }
+
+    /**
+     * Appointments that were held or are still booked, per starting hour.
+     *
+     * @return Collection<int, int> keyed by hour (0-23), covering the first to last hour in use
+     */
+    public function byHour(array $filters): Collection
+    {
+        $rows = $this->query($filters)
+            ->toBase()
+            ->whereNotIn('status', [AppointmentStatus::Cancelled->value, AppointmentStatus::Declined->value])
+            ->selectRaw('HOUR(starts_at) as hour, COUNT(*) as total')
+            ->groupBy('hour')
+            ->pluck('total', 'hour');
+
+        if ($rows->isEmpty()) {
+            return collect();
+        }
+
+        return collect(range((int) $rows->keys()->min(), (int) $rows->keys()->max()))
+            ->mapWithKeys(fn ($h) => [$h => (int) ($rows[$h] ?? 0)]);
+    }
+
+    /**
+     * Active appointments per day for the coming days, split into pending and confirmed.
+     *
+     * @return Collection<string, array{pending: int, confirmed: int}>
+     */
+    public function upcomingLoad(int $days = 7): Collection
+    {
+        $from = CarbonImmutable::today();
+        $to = $from->addDays($days - 1);
+
+        $rows = Appointment::query()
+            ->toBase()
+            ->whereBetween('starts_at', [$from->startOfDay(), $to->endOfDay()])
+            ->whereIn('status', AppointmentStatus::activeValues())
+            ->selectRaw('DATE(starts_at) as day')
+            ->selectRaw("SUM(status = 'pending') as pending")
+            ->selectRaw("SUM(status = 'confirmed') as confirmed")
+            ->groupBy('day')
+            ->get()
+            ->keyBy('day');
+
+        return collect(CarbonPeriod::create($from, $to))
+            ->mapWithKeys(function ($day) use ($rows) {
+                $row = $rows->get($day->toDateString());
+
+                return [$day->toDateString() => [
+                    'pending' => (int) ($row->pending ?? 0),
+                    'confirmed' => (int) ($row->confirmed ?? 0),
+                ]];
+            });
+    }
+
+    /** The same-length period immediately before the given one. */
+    public static function previousPeriod(array $filters): array
+    {
+        $days = $filters['from']->diffInDays($filters['to']) + 1;
+
+        return [
+            'from' => $filters['from']->subDays($days),
+            'to' => $filters['from']->subDay(),
+        ];
+    }
+
+    /** Percentage change from $before to $now, or null when there is no baseline. */
+    public static function change(int|float|null $now, int|float|null $before): ?float
+    {
+        if ($now === null || $before === null || $before == 0) {
+            return null;
+        }
+
+        return round(($now - $before) / $before * 100, 1);
+    }
+
     /** Share of attended-or-missed appointments that were missed, as a percentage, or null when nothing to measure. */
     public static function rate(int $part, int $whole): ?float
     {

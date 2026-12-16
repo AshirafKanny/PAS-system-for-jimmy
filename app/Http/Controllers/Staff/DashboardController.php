@@ -6,11 +6,14 @@ use App\Enums\AppointmentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\AppointmentStatusChange;
+use App\Services\ReportService;
+use App\Support\Charts;
+use Carbon\CarbonImmutable;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function __invoke(): View
+    public function __invoke(ReportService $reports): View
     {
         $today = Appointment::query()
             ->whereDate('starts_at', today())
@@ -45,7 +48,17 @@ class DashboardController extends Controller
             ->limit(8)
             ->get();
 
+        $upcoming = $reports->upcomingLoad(7);
+
         return view('staff.dashboard', [
+            'upcomingTotal' => $upcoming->sum(fn ($d) => $d['pending'] + $d['confirmed']),
+            'upcomingChart' => Charts::stackedBar(
+                $upcoming->keys()->map(fn ($d) => CarbonImmutable::parse($d)->isToday() ? 'Today' : CarbonImmutable::parse($d)->format('D j'))->all(),
+                [
+                    ['label' => 'Confirmed', 'color' => AppointmentStatus::Confirmed->chartColor(), 'data' => $upcoming->pluck('confirmed')->all()],
+                    ['label' => 'Pending', 'color' => AppointmentStatus::Pending->chartColor(), 'data' => $upcoming->pluck('pending')->all()],
+                ],
+            ),
             'today' => $today,
             'pending' => $pending,
             'pendingTotal' => Appointment::query()->where('status', AppointmentStatus::Pending)->where('starts_at', '>=', now())->count(),

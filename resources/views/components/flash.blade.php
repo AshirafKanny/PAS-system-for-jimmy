@@ -1,7 +1,6 @@
 @php
     // Fortify reports outcomes as status codes; translate them for the user.
     $statusMessages = [
-        'verification-link-sent' => 'A new verification link has been issued.',
         'profile-information-updated' => 'Your profile has been updated.',
         'password-updated' => 'Your password has been changed.',
     ];
@@ -10,7 +9,7 @@
 
     // On a local install without a mail server nothing leaves the computer, so say so rather than implying delivery.
     $mailIsLogged = app()->isLocal() && in_array(config('mail.default'), ['log', 'array'], true);
-    $sentEmail = in_array($status, ['verification-link-sent'], true) || str_contains((string) $status, 'password reset link');
+    $sentEmail = str_contains((string) $status, 'password reset link');
 @endphp
 
 @if ($mailIsLogged && $sentEmail)

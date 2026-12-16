@@ -1,37 +1,41 @@
 @php($next = $upcoming->first())
 <x-layouts.app title="Overview">
-    <x-page-header :title="'Hello, '.Str::before(auth()->user()->name, ' ')" subtitle="Your appointments at a glance.">
-        <x-slot:actions>
-            <a href="{{ route('patient.book') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Book an appointment</a>
-        </x-slot:actions>
-    </x-page-header>
-
-    @if ($next)
-        <div class="card mb-4 border-primary-subtle">
-            <div class="card-body p-4 d-flex flex-column flex-md-row gap-3 align-items-md-center">
-                <span class="stat"><span class="stat-icon" aria-hidden="true"><i class="bi bi-calendar-event"></i></span></span>
-                <div class="flex-grow-1">
-                    <div class="small text-muted fw-medium">Your next appointment</div>
-                    <div class="h5 mb-1">{{ $next->starts_at->format('l j F, H:i') }}</div>
-                    <div class="text-muted small">{{ $next->service->name }} &middot; Reference <span class="font-tabular">{{ $next->reference }}</span></div>
-                </div>
-                <div class="d-flex align-items-center gap-3">
-                    <x-status-badge :status="$next->status" />
-                    <a href="{{ route('patient.appointments.show', $next) }}" class="btn btn-outline-secondary">View details</a>
-                </div>
+    <div class="dash-hero mb-4">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-6">
+                <p class="dash-hero-eyebrow mb-1">{{ now()->format('l j F Y') }}</p>
+                <h1 class="mb-2">Hello, {{ Str::before(auth()->user()->name, ' ') }}</h1>
+                <p class="mb-3">{{ $next ? 'Here is your next appointment.' : 'You have no upcoming appointments. Book one in a few steps.' }}</p>
+                <a href="{{ route('patient.book') }}" class="btn btn-light"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Book an appointment</a>
             </div>
+            @if ($next)
+                <div class="col-lg-6">
+                    <a href="{{ route('patient.appointments.show', $next) }}" class="next-appointment">
+                        <span class="date-chip date-chip-lg" aria-hidden="true">
+                            <span class="date-chip-month">{{ $next->starts_at->format('M') }}</span>
+                            <span class="date-chip-day">{{ $next->starts_at->format('j') }}</span>
+                        </span>
+                        <span class="min-w-0 flex-grow-1">
+                            <span class="d-block fw-semibold fs-5">{{ $next->starts_at->format('l j F, H:i') }}</span>
+                            <span class="d-block small text-truncate">{{ $next->service->name }} &middot; {{ $next->reference }}</span>
+                            <span class="d-block small mt-1">{{ $next->starts_at->diffForHumans() }}</span>
+                        </span>
+                        <x-status-badge :status="$next->status" />
+                    </a>
+                </div>
+            @endif
         </div>
-    @endif
+    </div>
 
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-4">
-            <x-stat label="Upcoming" :value="$upcoming->count()" icon="calendar2-week" />
+            <x-kpi label="Upcoming" :value="$upcoming->count()" icon="calendar2-week" tone="teal" />
         </div>
         <div class="col-6 col-md-4">
-            <x-stat label="Awaiting confirmation" :value="$pendingCount" icon="hourglass-split" tone="warning" />
+            <x-kpi label="Awaiting confirmation" :value="$pendingCount" icon="hourglass-split" tone="amber" />
         </div>
         <div class="col-12 col-md-4">
-            <x-stat label="Appointments attended" :value="$attendedCount" icon="check2-circle" tone="success" />
+            <x-kpi label="Appointments attended" :value="$attendedCount" icon="person-check" tone="blue" />
         </div>
     </div>
 

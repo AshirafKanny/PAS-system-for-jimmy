@@ -46,6 +46,19 @@ enum AppointmentStatus: string
         return array_map(fn (self $s) => $s->value, self::active());
     }
 
+    /** Colour used for this status in charts; matches the badge colours. */
+    public function chartColor(): string
+    {
+        return match ($this) {
+            self::Pending => '#f2a93b',
+            self::Confirmed => '#14a39a',
+            self::Completed => '#3b6fd8',
+            self::Declined => '#9aa8b3',
+            self::Cancelled => '#c6d0d7',
+            self::NoShow => '#e5566b',
+        };
+    }
+
     public function badgeClass(): string
     {
         return match ($this) {

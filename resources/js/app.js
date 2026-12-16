@@ -64,8 +64,30 @@ const charts = document.querySelectorAll('canvas[data-chart]');
 if (charts.length) {
     import('chart.js/auto').then(({ default: Chart }) => {
         Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-        Chart.defaults.color = '#5b6770';
-        charts.forEach((canvas) => new Chart(canvas, JSON.parse(canvas.dataset.chart)));
+        Chart.defaults.font.size = 12;
+        Chart.defaults.color = '#5f6f78';
+        Chart.defaults.borderColor = '#edf1f3';
+        Chart.defaults.plugins.legend.labels.usePointStyle = true;
+        Chart.defaults.plugins.legend.labels.pointStyle = 'rectRounded';
+        Chart.defaults.plugins.legend.labels.boxWidth = 10;
+        Chart.defaults.plugins.legend.labels.boxHeight = 10;
+        Chart.defaults.plugins.legend.labels.padding = 16;
+        Object.assign(Chart.defaults.plugins.tooltip, {
+            backgroundColor: '#15232b',
+            padding: 10,
+            cornerRadius: 8,
+            boxPadding: 4,
+            usePointStyle: true,
+            titleFont: { weight: '600' },
+        });
+
+        charts.forEach((canvas) => {
+            const box = canvas.parentElement;
+            if (box?.dataset.chartHeight) {
+                box.style.height = `${box.dataset.chartHeight}px`;
+            }
+            new Chart(canvas, JSON.parse(canvas.dataset.chart));
+        });
     });
 }
 

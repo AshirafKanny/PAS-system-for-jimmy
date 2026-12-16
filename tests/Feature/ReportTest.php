@@ -144,6 +144,50 @@ class ReportTest extends TestCase
         $response->assertOk();
         $this->assertSame(6, $response->viewData('total'));
         $this->assertSame(1, $response->viewData('patientCount'));
-        $this->assertSame(25.0, $response->viewData('noShowRate'));
+        $kpis = collect($response->viewData('kpis'))->keyBy('label');
+        $this->assertSame('6', $kpis['Appointments']['value']);
+        $this->assertSame('75%', $kpis['Attendance rate']['value']);
+        $this->assertSame('25%', $kpis['No-show rate']['value']);
+        $response->assertSee('Appointments by outcome')->assertSee('Busiest times of day');
+    }
+
+    public function test_daily_outcomes_group_statuses_and_include_empty_days(): void
+    {
+        $daily = app(ReportService::class)->dailyOutcomes($this->filters('2026-10-04', '2026-10-08'));
+
+        $this->assertSame(['attended' => 0, 'no_show' => 0, 'not_held' => 0, 'open' => 0], $daily['2026-10-04']);
+        $this->assertSame(['attended' => 2, 'no_show' => 0, 'not_held' => 0, 'open' => 0], $daily['2026-10-05']);
+        $this->assertSame(['attended' => 0, 'no_show' => 1, 'not_held' => 0, 'open' => 0], $daily['2026-10-06']);
+        $this->assertSame(['attended' => 0, 'no_show' => 0, 'not_held' => 1, 'open' => 0], $daily['2026-10-08']);
+    }
+
+    public function test_busiest_hours_exclude_cancelled_and_fill_gaps(): void
+    {
+        $hours = app(ReportService::class)->byHour($this->filters('2026-10-01', '2026-10-31'));
+
+        // 09:00 x3 (two attended, one no-show), 10:00 x1 attended; cancelled and declined are excluded.
+        $this->assertSame([9 => 3, 10 => 1], $hours->all());
+    }
+
+    public function test_previous_period_and_change(): void
+    {
+        $previous = ReportService::previousPeriod($this->filters('2026-10-11', '2026-10-20'));
+
+        $this->assertSame('2026-10-01', $previous['from']->toDateString());
+        $this->assertSame('2026-10-10', $previous['to']->toDateString());
+        $this->assertSame(50.0, ReportService::change(15, 10));
+        $this->assertNull(ReportService::change(5, 0));
+    }
+
+    public function test_staff_dashboard_shows_the_coming_week(): void
+    {
+        $this->travelTo($this->at('2026-11-02 07:00'));
+        $patient = $this->patient();
+        app(\App\Services\BookingService::class)->book($patient, $this->consult, $this->at('2026-11-03 10:00'), null, $patient);
+
+        $response = $this->actingAs($this->scheduler())->get(route('staff.dashboard'));
+
+        $response->assertOk()->assertSee('Next 7 days');
+        $this->assertSame(1, $response->viewData('upcomingTotal'));
     }
 }
