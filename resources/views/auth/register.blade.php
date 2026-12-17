@@ -4,7 +4,7 @@
         <x-input name="name" label="Full name" autocomplete="name" required autofocus />
         <div class="row">
             <div class="col-sm-6">
-                <x-input name="email" type="email" label="Email address" autocomplete="email" required help="We send a link to confirm it." />
+                <x-input name="email" type="email" label="Email address" autocomplete="email" required />
             </div>
             <div class="col-sm-6">
                 <x-input name="phone" type="tel" label="Phone number" autocomplete="tel" required help="For example 0772 123456." />

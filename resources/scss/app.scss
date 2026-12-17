@@ -1482,31 +1482,79 @@ dl.details {
 
 .auth-aside {
     display: none;
-    background: $primary;
+    background: #0a2f31;
     color: rgba(#fff, 0.88);
-    padding: 3rem;
+    padding: 2.5rem 3rem;
     position: relative;
     overflow: hidden;
+    isolation: isolate;
 
     @include media-breakpoint-up(lg) {
         display: flex;
         flex-direction: column;
     }
 
+    // Entrance photo, full bleed behind the content.
+    .auth-aside-photo {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 28%;
+        z-index: -2;
+    }
+
+    // Teal fade: light over the sign, solid behind the text so it stays readable.
     &::after {
         content: "";
         position: absolute;
-        right: -8rem;
-        bottom: -8rem;
-        width: 24rem;
-        height: 24rem;
-        border-radius: 50%;
-        border: 3.5rem solid rgba(#fff, 0.06);
+        inset: 0;
+        z-index: -1;
+        background:
+            linear-gradient(180deg,
+                rgba(#06282a, 0.78) 0%,
+                rgba(#06282a, 0.15) 22%,
+                rgba(#06282a, 0.1) 40%,
+                rgba(#073a3b, 0.82) 62%,
+                rgba(#062a2c, 0.96) 100%),
+            linear-gradient(90deg, rgba($primary, 0.25), rgba($primary, 0));
     }
 
     .brand,
     .brand:hover {
         color: #fff;
+        text-shadow: 0 1px 8px rgba(#000, 0.35);
+    }
+
+    .auth-aside-body {
+        margin-top: auto;
+    }
+
+    // Laptop-height screens: keep the sign clear by showing only the headline.
+    @media (max-height: 960px) {
+        &::after {
+            background:
+                linear-gradient(180deg,
+                    rgba(#06282a, 0.75) 0%,
+                    rgba(#06282a, 0.12) 18%,
+                    rgba(#06282a, 0.08) 58%,
+                    rgba(#073a3b, 0.85) 78%,
+                    rgba(#062a2c, 0.97) 100%),
+                linear-gradient(90deg, rgba($primary, 0.25), rgba($primary, 0));
+        }
+
+        .auth-aside-photo {
+            object-position: center 18%;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+        }
+
+        ul {
+            display: none;
+        }
     }
 
     .brand-mark {
@@ -1542,11 +1590,15 @@ dl.details {
     }
 
     .auth-aside-foot {
-        margin-top: auto;
-        font-size: 0.82rem;
-        color: rgba(#fff, 0.65);
-        position: relative;
-        z-index: 1;
+        margin-top: 2rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid rgba(#fff, 0.14);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5rem 1.5rem;
+        font-size: 0.8rem;
+        color: rgba(#fff, 0.7);
     }
 }
 

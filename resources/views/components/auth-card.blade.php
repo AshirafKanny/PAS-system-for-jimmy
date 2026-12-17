@@ -2,11 +2,12 @@
 <x-layouts.base :title="$title">
     <div class="auth-shell">
         <aside class="auth-aside" aria-hidden="true">
+            <img class="auth-aside-photo" src="{{ asset('images/jcrc-entrance.jpg') }}" alt="" width="810" height="1080">
             <a class="brand" href="{{ route('home') }}" tabindex="-1">
                 <span class="brand-mark">{{ $facility->initials() }}</span>
                 <span class="brand-name">{{ $facility->name() }}</span>
             </a>
-            <div class="mt-5 pt-lg-4 position-relative">
+            <div class="auth-aside-body">
                 <h2>Your clinic appointments, in one place.</h2>
                 <ul>
                     <li><i class="bi bi-calendar-check"></i><span>See the times that are actually free and request one in a few steps.</span></li>
@@ -14,7 +15,10 @@
                     <li><i class="bi bi-arrow-repeat"></i><span>Reschedule or cancel online without phoning reception.</span></li>
                 </ul>
             </div>
-            <div class="auth-aside-foot">&copy; {{ now()->year }} {{ $facility->name() }}</div>
+            <div class="auth-aside-foot">
+                <span>&copy; {{ now()->year }} {{ $facility->name() }}</span>
+                <span><i class="bi bi-geo-alt me-1"></i>Joint Clinical Research Centre (JCRC)</span>
+            </div>
         </aside>
 
         <main id="main" class="auth-main" tabindex="-1">
