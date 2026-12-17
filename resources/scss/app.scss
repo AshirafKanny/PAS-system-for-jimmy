@@ -1503,6 +1503,13 @@ dl.details {
         object-fit: cover;
         object-position: center 28%;
         z-index: -2;
+        transform-origin: 50% 35%;
+        will-change: transform;
+        animation: auth-photo-zoom 14s ease-in-out infinite alternate;
+
+        @media (prefers-reduced-motion: reduce) {
+            animation: none;
+        }
     }
 
     // Teal fade: light over the sign, solid behind the text so it stays readable.
@@ -2276,4 +2283,15 @@ $sidebar-ink: rgba(#fff, 0.72);
     .chart-box-lg,
     .chart-box-md,
     .chart-box-xl { height: 280px; }
+}
+
+// Slow, continuous zoom on the sign-in photo (in, then back out).
+@keyframes auth-photo-zoom {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.14);
+    }
 }
